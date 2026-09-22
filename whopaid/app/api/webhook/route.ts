@@ -24,6 +24,7 @@ export async function POST(req: Request) {
         method: "stripe",
         reference: s.id,
         email: s.customer_details?.email ?? null,
+        category: m.category || null, tagline: m.tagline || null,
       });
     }
   }
