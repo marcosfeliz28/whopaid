@@ -116,3 +116,36 @@ footer a{color:inherit}
 .prose h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;margin-top:28px}
 table{border-collapse:collapse;width:100%;font-size:13px;margin-top:16px}
 td,th{border-bottom:1px solid var(--ink);padding:8px 6px;text-align:left;vertical-align:top}
+
+/* v3: nav, categories, search, pitch, detail page, FAQ */
+.nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:700}
+.nav a{color:var(--ink);text-decoration:none;border-bottom:2px solid transparent}
+.nav a:hover{border-bottom-color:var(--gold)}
+.ktag{color:#ddd;font-size:15px;margin-top:6px}
+.king .kmeta a{color:var(--gold);font-weight:700;text-decoration:none}
+.tools{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;background:transparent;color:var(--ink);border:2px solid var(--ink);padding:5px 11px;font-size:12px;font-weight:700;border-radius:99px}
+.tabs button small{opacity:.55;font-weight:500;margin-left:2px}
+.tabs button.on{background:var(--ink);color:#fff}
+.tabs button.on small{opacity:.8}
+.search{padding:9px 12px}
+.row .tag{font-size:13px;color:#333;overflow-wrap:anywhere}
+.row .meta a{color:var(--mute)}
+.chip{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;padding:1px 7px;margin-left:8px;border:1.5px solid var(--ink);vertical-align:2px;white-space:nowrap}
+.chip.gold{background:var(--gold)}
+.row-btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn.ghostw{background:transparent;color:#fff;border-color:#fff}
+.king.plain{box-shadow:8px 8px 0 #999}
+.open.hist{grid-template-columns:32px 1fr auto;color:var(--ink)}
+.open.hist .when{font-size:12px;color:var(--mute)}
+.pageh{font-size:clamp(28px,6vw,40px);margin:24px 0 8px;letter-spacing:-1px}
+.how ol{margin:10px 0 0;padding-left:22px;display:grid;gap:8px}
+.how li::marker{font-weight:800}
+.faq{margin-top:10px}
+.faq details{border-bottom:1px solid var(--ink);padding:12px 0}
+.faq summary{cursor:pointer;font-weight:800;list-style:none}
+.faq summary::before{content:"+ ";color:var(--mute)}
+.faq details[open] summary::before{content:"– "}
+.faq details p{margin:8px 0 0;color:#333}
