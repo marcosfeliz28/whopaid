@@ -149,3 +149,15 @@ td,th{border-bottom:1px solid var(--ink);padding:8px 6px;text-align:left;vertica
 .faq summary::before{content:"+ ";color:var(--mute)}
 .faq details[open] summary::before{content:"– "}
 .faq details p{margin:8px 0 0;color:#333}
+
+/* v4: tipografía moderna en titulares, nombres y montos; mono solo para datos */
+html,body{font-family:var(--font-mono),"IBM Plex Mono",ui-monospace,Menlo,monospace}
+h1,.hero h2,.kname,.kamt,.stat .n,.row .name,.row .amt,.row .pos,.btn,button,form h2,.bh,.pageh,.faq summary,.sticky,.how b,.crown,.live,.nav,.tabs button,.chip,.ticker b{font-family:var(--font-sans),system-ui,sans-serif}
+h1{letter-spacing:-.6px;font-weight:700}
+.hero h2{letter-spacing:-2.5px;font-weight:700;line-height:.98}
+.kname{letter-spacing:-1px}
+.kamt{letter-spacing:-2px}
+.stat .n{letter-spacing:-.8px}
+.row .name{font-size:16px;letter-spacing:-.2px}
+.row .amt{font-size:20px;letter-spacing:-.5px}
+.bh{letter-spacing:.12em}
