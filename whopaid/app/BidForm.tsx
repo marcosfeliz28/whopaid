@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { CATEGORIES } from "@/lib/categories";
 
 type E = { id: number; name: string; total: number };
 
@@ -7,6 +8,8 @@ export default function BidForm({ entries, entryMin }: { entries: E[]; entryMin:
   const [entryId, setEntryId] = useState("");
   const [name, setName] = useState("");
   const [url, setUrl] = useState("");
+  const [category, setCategory] = useState("other");
+  const [tagline, setTagline] = useState("");
   const [amount, setAmount] = useState(1);
   const [email, setEmail] = useState("");
   const [pay, setPay] = useState<"card" | "zelle">("card");
@@ -41,7 +44,7 @@ export default function BidForm({ entries, entryMin }: { entries: E[]; entryMin:
     if (!agree) return setErr("Tick the box: paid listing, non-refundable.");
     setBusy(true);
     try {
-      const body = { entryId: entryId || null, name, url, amount, email };
+      const body = { entryId: entryId || null, name, url, amount, email, category, tagline };
       const r = await fetch(pay === "card" ? "/api/checkout" : "/api/zelle", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "Something went wrong.");
@@ -69,6 +72,11 @@ export default function BidForm({ entries, entryMin }: { entries: E[]; entryMin:
         {!entryId && <>
           <div><label htmlFor="name">Business name</label><input id="name" maxLength={40} value={name} onChange={e => setName(e.target.value)} placeholder="Acme Coffee" /></div>
           <div><label htmlFor="url">Link</label><input id="url" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://" /></div>
+          <div><label htmlFor="cat">Category</label>
+            <select id="cat" value={category} onChange={e => setCategory(e.target.value)}>
+              {CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
+            </select></div>
+          <div><label htmlFor="tag">One-line pitch (optional)</label><input id="tag" maxLength={70} value={tagline} onChange={e => setTagline(e.target.value)} placeholder="Best espresso in Brooklyn" /></div>
         </>}
         {pay === "zelle" && <div><label htmlFor="email">Your email (for the Zelle confirmation)</label><input id="email" type="email" value={email} onChange={e => setEmail(e.target.value)} /></div>}
       </div>
