@@ -1,6 +1,6 @@
 import Stripe from "stripe";
 import { NextResponse } from "next/server";
-import sql, { ensureSchema, cleanName, cleanUrl, MIN_CENTS, SLOTS } from "@/lib/db";
+import sql, { ensureSchema, cleanName, cleanUrl, cleanCategory, cleanTagline, MIN_CENTS, SLOTS } from "@/lib/db";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
@@ -11,6 +11,8 @@ export async function POST(req: Request) {
   const entryId = body.entryId ? Number(body.entryId) : null;
   const name = entryId ? null : cleanName(body.name);
   const url = entryId ? null : cleanUrl(body.url);
+  const category = entryId ? "" : cleanCategory(body.category);
+  const tagline = entryId ? "" : (cleanTagline(body.tagline) ?? "");
 
   if (!Number.isFinite(amountCents) || amountCents < MIN_CENTS || amountCents > 5_000_000)
     return NextResponse.json({ error: "Minimum is $1 (max $50,000)." }, { status: 400 });
@@ -34,7 +36,7 @@ export async function POST(req: Request) {
       },
       quantity: 1,
     }],
-    metadata: { entryId: entryId ? String(entryId) : "", name: name ?? "", url: url ?? "" },
+    metadata: { entryId: entryId ? String(entryId) : "", name: name ?? "", url: url ?? "", category, tagline },
     custom_text: { submit: { message: "Sponsored listing. Non-refundable. Your rank changes when others pay more." } },
     success_url: `${site}/success?sid={CHECKOUT_SESSION_ID}`,
     cancel_url: `${site}/#bid`,
