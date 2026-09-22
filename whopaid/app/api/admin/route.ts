@@ -9,7 +9,8 @@ export async function POST(req: Request) {
     const [p] = await sql`select * from payments where id=${id} and status='pending'`;
     if (!p) return NextResponse.json({ error: "not found" }, { status: 404 });
     await applyPayment({ entryId: p.entry_id, name: p.pending_name, url: p.pending_url,
-      amountCents: p.amount_cents, method: "zelle", reference: p.reference, email: p.payer_email });
+      amountCents: p.amount_cents, method: "zelle", reference: p.reference, email: p.payer_email,
+      category: p.pending_category, tagline: p.pending_tagline });
   } else if (action === "reject") {
     await sql`update payments set status='rejected' where id=${id}`;
   } else if (action === "hide") {
