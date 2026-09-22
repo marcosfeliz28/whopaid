@@ -15,7 +15,7 @@ export default async function OG() {
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 40, fontWeight: 700, borderBottom: "6px solid #000", paddingBottom: 12 }}>
         <span>WhoPaidMost.com</span><span>{usd(s.total)} paid to be here</span>
       </div>
-      <div style={{ fontSize: 30, marginTop: 20 }}>Pay more than #1 and you're #1. Only 10 spots.</div>
+      <div style={{ fontSize: 30, marginTop: 20 }}>Pay more than #1 and you're #1. Only 100 spots.</div>
       <div style={{ display: "flex", flexDirection: "column", marginTop: 24, fontSize: 36 }}>
         {rows.slice(0, 5).map((e, i) => (
           <div key={e.id} style={{ display: "flex", justifyContent: "space-between", padding: "10px 16px", background: i === 0 ? "#000" : "transparent", color: i === 0 ? "#fff" : "#000", borderBottom: "2px solid #000" }}>
