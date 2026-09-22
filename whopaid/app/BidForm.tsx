@@ -15,22 +15,24 @@ export default function BidForm({ entries, entryMin }: { entries: E[]; entryMin:
   const [busy, setBusy] = useState(false);
   const [zelle, setZelle] = useState<{ reference: string; contact: string } | null>(null);
 
-  // Lee /#bid?entry=..&amount=.. de los botones "Take #1" y "to pass"
+  // Lee los enlaces "Take #1" / "to pass" (/#bid?entry=..&amount=..) y los del correo (/?entry=..&amount=..#bid)
   useEffect(() => {
     const read = () => {
       const h = window.location.hash;
-      if (!h.startsWith("#bid")) return;
-      const q = new URLSearchParams(h.split("?")[1] || "");
-      if (q.get("entry")) setEntryId(q.get("entry")!);
+      const q = h.startsWith("#bid?") ? new URLSearchParams(h.split("?")[1]) : new URLSearchParams(window.location.search);
+      if (!h.startsWith("#bid") && !q.get("amount")) return;
+      if (q.get("entry")) setEntryId(q.get("entry")!); else if (h.startsWith("#bid?")) setEntryId("");
       if (q.get("amount")) setAmount(Math.max(1, Math.ceil(Number(q.get("amount")))));
-      document.getElementById("bid")?.scrollIntoView({ behavior: "smooth" });
+      setTimeout(() => document.getElementById("bid")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
     };
-    read(); window.addEventListener("hashchange", read);
-    return () => window.removeEventListener("hashchange", read);
+    read();
+    const onClick = (ev: MouseEvent) => {
+      const a = (ev.target as HTMLElement).closest?.("a[href^='/#bid']") as HTMLAnchorElement | null;
+      if (a && a.getAttribute("href") === "/" + window.location.hash) { ev.preventDefault(); read(); }
+    };
+    window.addEventListener("hashchange", read); document.addEventListener("click", onClick);
+    return () => { window.removeEventListener("hashchange", read); document.removeEventListener("click", onClick); };
   }, []);
-
-  // Refresca el ranking cada 15 s para que se vea moverse
-  useEffect(() => { const t = setInterval(() => { if (!busy && !zelle) window.location.reload(); }, 15000); return () => clearInterval(t); }, [busy, zelle]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setErr("");
