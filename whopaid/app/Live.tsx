@@ -32,7 +32,7 @@ const medal = (r: number) => (r === 2 ? "🥈" : r === 3 ? "🥉" : null);
 function eventText(e: LiveState["events"][number]) {
   const rank = e.rank ? ` #${e.rank}` : "";
   if (e.rank === 1) return <>👑 <b>{e.name}</b> took #1 with {usd(e.amount)}</>;
-  if (e.kind === "new") return <>🔥 <b>{e.name}</b> joined at{rank} with {usd(e.amount)}</>;
+  if (e.kind === "new") return <>🔥 <b>{e.name}</b> joined{rank ? <> at{rank}</> : null} with {usd(e.amount)}</>;
   return <>⬆️ <b>{e.name}</b> added {usd(e.amount)}{rank ? <> → now{rank}</> : null}</>;
 }
 
