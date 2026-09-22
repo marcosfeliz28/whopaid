@@ -4,9 +4,9 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "WhoPaidMost.com — pay more than #1 and you're #1",
-  description: "A business ranking where the only rule is money. Only 10 spots. Every dollar is public.",
+  description: "A business ranking where the only rule is money. Only 100 spots. Every dollar is public, live.",
   metadataBase: new URL(process.env.SITE_URL || "https://whopaidmost.com"),
-  openGraph: { title: "WhoPaidMost.com", description: "Pay more than #1 and you're #1. Only 10 spots.", type: "website" },
+  openGraph: { title: "WhoPaidMost.com", description: "Pay more than #1 and you're #1. Only 100 spots.", type: "website" },
   twitter: { card: "summary_large_image" },
 };
 
