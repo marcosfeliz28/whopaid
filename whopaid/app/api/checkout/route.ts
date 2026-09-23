@@ -1,6 +1,8 @@
 import Stripe from "stripe";
 import { NextResponse } from "next/server";
-import sql, { ensureSchema, cleanName, cleanUrl, cleanCategory, cleanTagline, MIN_CENTS, SLOTS } from "@/lib/db";
+import sql, { ensureSchema, cleanName, cleanUrl, cleanCategory, cleanTagline, emojiFree, MIN_CENTS, SLOTS } from "@/lib/db";
+import { isEmoji } from "@/lib/emojis";
+import { isCountry } from "@/lib/countries";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
@@ -13,6 +15,9 @@ export async function POST(req: Request) {
   const url = entryId ? null : cleanUrl(body.url);
   const category = entryId ? "" : cleanCategory(body.category);
   const tagline = entryId ? "" : (cleanTagline(body.tagline) ?? "");
+  const emoji = !entryId && isEmoji(body.emoji) ? String(body.emoji) : "";
+  if (emoji && !(await emojiFree(emoji)))
+    return NextResponse.json({ error: `${emoji} was just taken. Pick another emoji.` }, { status: 400 });
 
   if (!Number.isFinite(amountCents) || amountCents < MIN_CENTS || amountCents > 5_000_000)
     return NextResponse.json({ error: "Minimum is $1 (max $50,000)." }, { status: 400 });
@@ -36,7 +41,7 @@ export async function POST(req: Request) {
       },
       quantity: 1,
     }],
-    metadata: { entryId: entryId ? String(entryId) : "", name: name ?? "", url: url ?? "", category, tagline },
+    metadata: { entryId: entryId ? String(entryId) : "", name: name ?? "", url: url ?? "", category, tagline, emoji, country: !entryId && isCountry(body.country) ? String(body.country) : "" },
     custom_text: { submit: { message: "Sponsored listing. Non-refundable. Your rank changes when others pay more." } },
     success_url: `${site}/success?sid={CHECKOUT_SESSION_ID}`,
     cancel_url: `${site}/#bid`,
