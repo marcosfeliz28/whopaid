@@ -21,10 +21,19 @@ export default async function Success({ searchParams }: { searchParams: Promise<
   }
   const site = process.env.SITE_URL || "https://whopaidmost.com";
   const link = entryId ? `${site}/e/${entryId}` : site;
-  const text = encodeURIComponent(`${name} just paid $${amount} to be #${pos ?? "?"} on WhoPaidMost.com — pay more than #1 and you're #1. ${link}`);
+  // Si tomó el #1, el mensaje para compartir nombra al rey destronado
+  let dethroned: string | null = null;
+  if (pos === 1 && entryId) {
+    const [prev] = await sql`select name, emoji from reigns where entry_id is distinct from ${entryId} order by id desc limit 1`;
+    if (prev) dethroned = `${prev.emoji ?? ""} ${prev.name}`.trim();
+  }
+  const text = encodeURIComponent(dethroned
+    ? `👑 ${name} just dethroned ${dethroned} on WhoPaidMost.com with $${amount}. Your move. ${link}`
+    : `${name} just paid $${amount} to be #${pos ?? "?"} on WhoPaidMost.com — pay more than #1 and you're #1. ${link}`);
   return (
     <div className="wrap prose">
-      <h1>{pos ? `You're #${pos}.` : "Payment received."}</h1>
+      <h1>{dethroned ? "👑 You're the new king." : pos ? `You're #${pos}.` : "Payment received."}</h1>
+      {dethroned && <p>You dethroned <b>{dethroned}</b>. Tell the world before they take it back.</p>}
       <p>{pos ? "Now tell people before someone pays more than you." : "Your spot appears within a few seconds. Refresh the board."}</p>
       <p style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         <a className="btn" href={`https://x.com/intent/tweet?text=${text}`} target="_blank" rel="noopener">Share on X</a>
