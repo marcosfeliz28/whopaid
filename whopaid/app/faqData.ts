@@ -1,4 +1,7 @@
 export const FAQ = [
+  { q: "Is this legit? Where does my money go?", a: "Yes. Card payments are processed by Stripe, the same payment company used by Amazon, Shopify and Google. We never see your card. Every payment is listed publicly on the payment ledger (whopaidmost.com/payments), and your listing appears on the board within seconds." },
+  { q: "Will I get a receipt?", a: "Yes. Stripe emails you a receipt as soon as you pay. It shows as WHOPAIDMOST.COM on your card statement." },
+  { q: "What exactly happens after I pay?", a: "1) Stripe confirms the payment. 2) Your listing appears on the board with your emoji, logo and link, usually in under 10 seconds. 3) You land on your own page with share buttons. 4) If someone passes you later, we email you." },
   { q: "How is the ranking decided?", a: "Only by money. Each listing is ranked by the total amount it has paid. More money, higher spot. Ties go to whoever paid first." },
   { q: "How much does it cost?", a: "$1 gets you on the board while spots are open. To pass someone you need $1 more than their total. To take #1 you need $1 more than the current king." },
   { q: "Do I pay the full amount again to move up?", a: "No. Choose your listing under “Add to an existing entry” and pay only the difference. It adds to your total." },
