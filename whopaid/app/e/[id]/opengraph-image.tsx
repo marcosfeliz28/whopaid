@@ -15,11 +15,11 @@ export default async function OG({ params }: { params: Promise<{ id: string }> }
       <div style={{ display: "flex", fontSize: 36, fontWeight: 700 }}>whopaidmost.com</div>
       <div style={{ display: "flex", flexDirection: "column", marginTop: 30, background: "#000", color: "#fff", padding: 44, boxShadow: "14px 14px 0 #FFC700" }}>
         <div style={{ display: "flex", color: "#FFC700", fontSize: 30, fontWeight: 700 }}>{e ? (e.rank === 1 ? "#1 · THE KING" : `#${e.rank} · ${catLabel(e.category).toUpperCase()}`) : "WHO PAID MOST?"}</div>
-        <div style={{ display: "flex", fontSize: 64, fontWeight: 700, marginTop: 16 }}>{e ? e.name.slice(0, 26) : "Your business?"}</div>
+        <div style={{ display: "flex", fontSize: 64, fontWeight: 700, marginTop: 16 }}>{e ? `${e.emoji} ${e.name.slice(0, 24)}` : "Your business?"}</div>
         <div style={{ display: "flex", fontSize: 110, fontWeight: 700, color: "#FFC700", marginTop: 6 }}>{e ? usd(e.total) : "$1"}</div>
       </div>
       <div style={{ display: "flex", fontSize: 30, marginTop: 36 }}>Pay more than #1 and you&apos;re #1.</div>
     </div>,
-    size
+    { ...size, emoji: "twemoji" }
   );
 }

@@ -17,7 +17,9 @@ export default function Terms() {
       <p>If someone passes you, we may email the address from your payment so you can take your spot back. Reply "stop" to opt out.</p>
       <h2>7. Privacy</h2>
       <p>We store your business name, link, payment amount, and the email from your payment. We do not sell it. Card details are handled by Stripe and never touch our servers.</p>
-      <h2>8. Contact</h2>
+      <h2>8. Sponsor spots</h2>
+      <p>Sponsor spots are a flat monthly subscription billed by Stripe. Cancel anytime; the spot stays up until the end of the paid month. No refunds for partial months. The same content rules apply.</p>
+      <h2>9. Contact</h2>
       <p>report@whopaidmost.com</p>
       <p><a href="/">← Back to the board</a></p>
     </div>
