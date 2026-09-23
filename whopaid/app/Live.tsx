@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { LiveState } from "@/lib/db";
 import BidForm from "./BidForm";
 import { CATEGORIES, catLabel } from "@/lib/categories";
+import { Kings, PriceChart, NewKing, BADGE } from "./Extras";
+import { flag, countryName } from "@/lib/countries";
 
 const usd = (c: number) => "$" + Math.round(c / 100).toLocaleString("en-US");
 const num = (n: number) => n.toLocaleString("en-US");
@@ -32,12 +34,13 @@ function vid() {
 const medal = (r: number) => (r === 2 ? "🥈" : r === 3 ? "🥉" : null);
 function eventText(e: LiveState["events"][number]) {
   const rank = e.rank ? ` #${e.rank}` : "";
-  if (e.rank === 1) return <>👑 <b>{e.name}</b> took #1 with {usd(e.amount)}</>;
-  if (e.kind === "new") return <>🔥 <b>{e.name}</b> joined{rank ? <> at{rank}</> : null} with {usd(e.amount)}</>;
-  return <>⬆️ <b>{e.name}</b> added {usd(e.amount)}{rank ? <> → now{rank}</> : null}</>;
+  const n = <b>{e.emoji ? e.emoji + " " : ""}{e.name}</b>;
+  if (e.rank === 1) return <>👑 {n} took #1 with {usd(e.amount)}</>;
+  if (e.kind === "new") return <>🔥 {n} joined{rank ? <> at{rank}</> : null} with {usd(e.amount)}</>;
+  return <>⬆️ {n} added {usd(e.amount)}{rank ? <> → now{rank}</> : null}</>;
 }
 
-export default function Live({ initial }: { initial: LiveState }) {
+export default function Live({ initial, sponsors }: { initial: LiveState; sponsors?: React.ReactNode }) {
   const [st, setSt] = useState(initial);
   const [now, setNow] = useState(() => new Date(initial.now).getTime());
   const [flash, setFlash] = useState<Record<number, "up" | "new">>({});
@@ -47,6 +50,8 @@ export default function Live({ initial }: { initial: LiveState }) {
   const [showAll, setShowAll] = useState(false);
   const [cat, setCat] = useState("all");
   const [q, setQ] = useState("");
+  const [mode, setMode] = useState<"all" | "month">("all");
+  const [cc, setCc] = useState("");
 
   // Reloj (cronómetro del rey y "hace X min")
   useEffect(() => { setNow(Date.now()); const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
@@ -85,7 +90,8 @@ export default function Live({ initial }: { initial: LiveState }) {
   const toTop = top ? top.total + 100 : 100;
   const full = entries.length >= slots;
   const entryMin = full ? entries[slots - 1].total + 100 : 100;
-  const rest = entries.slice(1);
+  const podium = entries.slice(1, 3);
+  const rest = entries.slice(3);
   const visibleRest = showAll ? rest : rest.slice(0, 49);
   const openFrom = entries.length + 1;
   const openShown = full ? [] : Array.from({ length: Math.min(3, slots - entries.length) }, (_, i) => openFrom + i);
@@ -101,10 +107,16 @@ export default function Live({ initial }: { initial: LiveState }) {
   const counts = useMemo(() => {
     const c: Record<string, number> = {}; entries.forEach((e) => { c[e.category] = (c[e.category] || 0) + 1; }); return c;
   }, [entries]);
-  const filtering = cat !== "all" || q.trim() !== "";
+  // #1 de cada país
+  const ccTop = useMemo(() => { const m = new Map<string, number>(); entries.forEach((e) => { if (e.country && !m.has(e.country)) m.set(e.country, e.id); }); return m; }, [entries]);
+  const countries = useMemo(() => [...new Set(entries.map((e) => e.country).filter(Boolean) as string[])], [entries]);
+  const filtering = cat !== "all" || q.trim() !== "" || cc !== "" || mode === "month";
   const needle = q.trim().toLowerCase();
+  const base = mode === "month"
+    ? entries.filter((e) => e.month > 0).sort((a, b) => b.month - a.month).map((e, i) => ({ e, r: i + 1, amt: e.month }))
+    : entries.map((e, i) => ({ e, r: i + 1, amt: e.total }));
   const filtered = filtering
-    ? entries.map((e, i) => ({ e, r: i + 1 })).filter(({ e }) => (cat === "all" || e.category === cat)
+    ? base.filter(({ e }) => (cat === "all" || e.category === cat) && (!cc || e.country === cc)
         && (!needle || e.name.toLowerCase().includes(needle) || (e.tagline || "").toLowerCase().includes(needle) || e.host.includes(needle)))
     : [];
 
@@ -139,8 +151,9 @@ export default function Live({ initial }: { initial: LiveState }) {
             <div className="crown">👑 #1 · THE KING</div>
             <div className="kname">
               {top.host && <img src={logo(top.host)} alt="" width={40} height={40} />}
-              <a href={`/go/${top.id}`} target="_blank" rel="noopener nofollow">{top.name}</a>
+              <span className="kem">{top.emoji}</span><a href={`/go/${top.id}`} target="_blank" rel="noopener nofollow">{top.name}</a>
             </div>
+            {top.badges.length > 0 && <div className="kbadges">{top.badges.map((b) => <span key={b} className={"chip " + BADGE[b].c}>{BADGE[b].t}</span>)}</div>}
             {top.tagline && <div className="ktag">{top.tagline}</div>}
             <div className="kamt">{usd(top.total)}</div>
             <div className="kmeta">
@@ -164,38 +177,77 @@ export default function Live({ initial }: { initial: LiveState }) {
         <div className="stat"><div className="n">{usd(stats.total)}</div><div className="l">Total paid to be here</div></div>
         <div className="stat"><div className="n">{usd(stats.biggest)}</div><div className="l">Biggest single payment</div></div>
         <div className="stat"><div className="n">{num(stats.bids24)}</div><div className="l">Payments last 24h</div></div>
-        <div className="stat"><div className="n">{num(stats.visitors)}</div><div className="l">Visitors so far</div></div>
+        <div className="stat"><div className="n">{num(stats.clicks)}</div><div className="l">Clicks sent to businesses</div></div>
       </div>
+
+      {podium.length > 0 && (
+        <div className="podium">
+          {podium.map((e, j) => {
+            const r = j + 2; const pass = entries[r - 2].total - e.total + 100;
+            return (
+              <div key={e.id} className={`pod p${r}` + (flash[e.id] ? " flash-up" : "")}>
+                <div className="pmed">{medal(r)} <span>#{r}</span></div>
+                <div className="pname"><span>{e.emoji}</span> <a href={`/go/${e.id}`} target="_blank" rel="noopener nofollow">{e.name}</a></div>
+                {e.badges.length > 0 && <div className="pbadges">{e.badges.map((b) => <span key={b} className={"chip " + BADGE[b].c}>{BADGE[b].t}</span>)}</div>}
+                <div className="pamt">{usd(e.total)}</div>
+                <div className="pmeta">{num(e.clicks)} clicks · <a href={`/e/${e.id}`}>details</a></div>
+                <a className="pass" href={`/#bid?entry=${e.id}&amount=${pass / 100}`}>+{usd(pass)} to pass #{r - 1}</a>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {sponsors}
+
+      <PriceChart points={st.topPrice} now={now} />
+      <Kings kings={st.kings} longest={st.longest} now={now} />
 
       <h3 className="bh">The board</h3>
       <div className="tools">
+        <div className="seg" role="tablist" aria-label="Board">
+          <button role="tab" aria-selected={mode === "all"} className={mode === "all" ? "on" : ""} onClick={() => setMode("all")}>🏛️ All-time</button>
+          <button role="tab" aria-selected={mode === "month"} className={mode === "month" ? "on" : ""} onClick={() => setMode("month")}>📅 {st.monthLabel} only</button>
+        </div>
         <div className="tabs" role="tablist">
           <button role="tab" aria-selected={cat === "all"} className={cat === "all" ? "on" : ""} onClick={() => setCat("all")}>All <small>{entries.length}</small></button>
           {CATEGORIES.map((c) => (
             <button key={c.id} role="tab" aria-selected={cat === c.id} className={cat === c.id ? "on" : ""} onClick={() => setCat(c.id)}>{c.label} <small>{counts[c.id] || 0}</small></button>
           ))}
         </div>
-        <input className="search" type="search" placeholder="Search businesses…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search businesses" />
+        <div className="searchrow">
+          <input className="search" type="search" placeholder="Search businesses…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search businesses" />
+          {countries.length > 0 && <select className="ccsel" value={cc} onChange={(e) => setCc(e.target.value)} aria-label="Country">
+            <option value="">🌍 All countries</option>
+            {countries.map((c) => <option key={c} value={c}>{flag(c)} {countryName(c)}</option>)}
+          </select>}
+        </div>
+        {mode === "month" && <p className="note">Ranked by money paid in {st.monthLabel} only. Resets on the 1st. The #1 of the month is crowned King of {st.monthLabel}.</p>}
       </div>
       {filtering ? (
         <ol className="board">
           {filtered.length === 0 && (
-            <li className="open sum">{cat !== "all" && !needle
+            <li className="open sum">{mode === "month" && cat === "all" && !needle && !cc ? <>Nobody has paid in {st.monthLabel} yet. <a href="/#bid?amount=1">Be King of {st.monthLabel} for $1 →</a></>
+              : cat !== "all" && !needle
               ? <>No {catLabel(cat)} business yet. <a href="/#bid?amount=1">Be #1 in {catLabel(cat)} for $1 →</a></>
               : <>Nothing matches “{q}”.</>}</li>
           )}
-          {filtered.map(({ e, r }) => (
+          {filtered.map(({ e, r, amt }) => (
             <li key={e.id} className={"row" + (r <= 3 ? ` p${r}` : "")}>
               <div className="pos">{r === 1 ? "👑" : medal(r) ?? `#${r}`}</div>
               {e.host ? <img className="fav" src={logo(e.host)} alt="" width={28} height={28} loading="lazy" /> : <span className="fav" />}
               <div className="who">
-                <div className="name"><a href={`/go/${e.id}`} target="_blank" rel="noopener nofollow">{e.name}</a>
-                  {catRank.get(e.id) === 1 && <span className="chip gold">#1 in {catLabel(e.category)}</span>}</div>
+                <div className="name"><span className="em">{e.emoji}</span>{e.country && <span className="fl" title={countryName(e.country)}>{flag(e.country)}</span>}<a href={`/go/${e.id}`} target="_blank" rel="noopener nofollow">{e.name}</a>
+                  {mode === "month" && r === 1 && <span className="chip gold">👑 King of {st.monthLabel}</span>}
+                  {e.country && ccTop.get(e.country) === e.id && <span className="chip">#1 in {flag(e.country)}</span>}
+                  {catRank.get(e.id) === 1 && e.category !== "other" && <span className="chip gold">#1 in {catLabel(e.category)}</span>}
+                  {e.badges.map((b) => <span key={b} className={"chip " + BADGE[b].c}>{BADGE[b].t}</span>)}</div>
                 {e.tagline && <div className="tag">{e.tagline}</div>}
                 <div className="meta">{catLabel(e.category)} · {num(e.clicks)} clicks · <a href={`/e/${e.id}`}>details</a></div>
               </div>
-              <div className="amt">{usd(e.total)}
-                {r > 1 && <a className="pass" href={`/#bid?entry=${e.id}&amount=${(entries[r - 2].total - e.total + 100) / 100}`}>+{usd(entries[r - 2].total - e.total + 100)} to pass</a>}
+              <div className="amt">{usd(amt)}
+                {mode === "all" && r > 1 && <a className="pass" href={`/#bid?entry=${e.id}&amount=${(entries[r - 2].total - e.total + 100) / 100}`}>+{usd(entries[r - 2].total - e.total + 100)} to pass</a>}
+                {mode === "month" && r > 1 && <a className="pass" href={`/#bid?entry=${e.id}&amount=${(base[r - 2].amt - amt + 100) / 100}`}>+{usd(base[r - 2].amt - amt + 100)} to pass</a>}
               </div>
             </li>
           ))}
@@ -203,15 +255,17 @@ export default function Live({ initial }: { initial: LiveState }) {
       ) : (
       <ol className="board">
         {visibleRest.map((e, j) => {
-          const i = j + 1; const r = i + 1;
+          const i = j + 3; const r = i + 1;
           const pass = entries[i - 1].total - e.total + 100;
           return (
             <li key={e.id} className={"row" + (r <= 3 ? ` p${r}` : "") + (flash[e.id] ? ` flash-${flash[e.id]}` : "")}>
               <div className="pos">{medal(r) ?? `#${r}`}</div>
               {e.host ? <img className="fav" src={logo(e.host)} alt="" width={28} height={28} loading="lazy" /> : <span className="fav" />}
               <div className="who">
-                <div className="name"><a href={`/go/${e.id}`} target="_blank" rel="noopener nofollow">{e.name}</a>
-                  {catRank.get(e.id) === 1 && e.category !== "other" && <span className="chip gold">#1 in {catLabel(e.category)}</span>}</div>
+                <div className="name"><span className="em">{e.emoji}</span>{e.country && <span className="fl" title={countryName(e.country)}>{flag(e.country)}</span>}<a href={`/go/${e.id}`} target="_blank" rel="noopener nofollow">{e.name}</a>
+                  {e.country && ccTop.get(e.country) === e.id && <span className="chip">#1 in {flag(e.country)}</span>}
+                  {catRank.get(e.id) === 1 && e.category !== "other" && <span className="chip gold">#1 in {catLabel(e.category)}</span>}
+                  {e.badges.map((b) => <span key={b} className={"chip " + BADGE[b].c}>{BADGE[b].t}</span>)}</div>
                 {e.tagline && <div className="tag">{e.tagline}</div>}
                 <div className="meta">{num(e.clicks)} clicks · paid {ago(e.last, now)} · <a href={`/e/${e.id}`}>details</a></div>
               </div>
@@ -235,11 +289,12 @@ export default function Live({ initial }: { initial: LiveState }) {
       </ol>
       )}
 
-      <BidForm entries={entries.map((r) => ({ id: r.id, name: r.name, total: r.total }))} entryMin={entryMin / 100} />
+      <BidForm entries={entries.map((r) => ({ id: r.id, name: `${r.emoji} ${r.name}`, total: r.total }))} entryMin={entryMin / 100} taken={st.taken} />
 
       <a className="sticky" href={`/#bid?amount=${toTop / 100}`}>👑 Take #1 for {usd(toTop)}</a>
 
       {toast && <div className="toast" role="status">{eventText(toast)}</div>}
+      <NewKing king={top ? { id: top.id, name: top.name, emoji: top.emoji } : null} />
     </>
   );
 }
