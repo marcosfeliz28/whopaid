@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Encendemos el Faro</title>
+<style>
+:root{--bg:#060b1a;--fg:#eef2ff;--amber:#ffb703;--dim:#1b2340}
+body{margin:0;background:radial-gradient(ellipse at top,#16224a,var(--bg) 70%);color:var(--fg);font-family:system-ui,sans-serif;text-align:center;padding:32px 16px;min-height:100vh;box-sizing:border-box}
+h1{font-family:Impact,'Arial Narrow',sans-serif;font-size:clamp(40px,10vw,84px);color:var(--amber);margin:.2em 0;letter-spacing:1px}
+.grid{display:grid;grid-template-columns:repeat(50,1fr);gap:2px;max-width:520px;margin:24px auto}
+.grid i{aspect-ratio:1;background:var(--dim);border-radius:1px}.grid i.on{background:var(--amber);box-shadow:0 0 4px var(--amber)}
+.grid i.x{background:#ff4d4d;box-shadow:0 0 6px #ff4d4d}
+.bar{max-width:520px;margin:auto;height:14px;background:var(--dim);border-radius:7px;overflow:hidden}.bar div{height:100%;background:var(--amber)}
+a.btn{display:inline-block;margin-top:24px;padding:14px 28px;background:var(--amber);color:#000;font-weight:800;border-radius:10px;text-decoration:none}
+</style></head><body>
+<p>CUENTA OFICIAL 🗼</p>
+<h1>100.000 LUCES</h1>
+<p>Cada seguidor enciende una. Si no se enciende, el barco no vuelve.</p>
+<h2 id="n"></h2><div class="bar"><div id="b"></div></div>
+<div class="grid" id="g"></div>
+<p>La luz <b style="color:#ff4d4d">#0413</b> ya estaba encendida.</p>
+<a class="btn" href="https://www.instagram.com/encendemoselfaro">ENCIENDE TU LUZ</a>
+<script>
+const SEGUIDORES=0, META=100000, CELDAS=1000;
+const pct=Math.min(SEGUIDORES/META,1),on=Math.round(pct*CELDAS),g=document.getElementById('g');
+for(let i=0;i<CELDAS;i++){const c=document.createElement('i');if(i<on)c.className='on';if(i===41)c.className='x';g.appendChild(c)}
+document.getElementById('n').textContent=SEGUIDORES.toLocaleString('es')+' / 100.000 encendidas';
+document.getElementById('b').style.width=(pct*100)+'%';
+</script></body></html>
